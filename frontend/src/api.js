@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // base connection to our backend
 const API = axios.create({
-  baseURL: 'http://localhost:5000/api'
+  baseURL: 'https://skillswap-9oag.onrender.com/api'
 });
 
 // automatically attach the JWT token to every request
