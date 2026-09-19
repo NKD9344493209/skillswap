@@ -1,12 +1,30 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const rateLimit = require('express-rate-limit');
+const { body } = require('express-validator');
 const User = require('../models/User');
+const validate = require('../middleware/validate');
 
 const router = express.Router();
 
+// brute-force protection on the auth endpoints (30 attempts / 15 min per IP)
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
+  message: { message: 'Too many attempts, please try again in a few minutes' }
+});
+router.use(authLimiter);
+
 // REGISTER  →  POST /api/auth/register
-router.post('/register', async (req, res) => {
+router.post('/register', [
+  body('name').trim().isLength({ min: 2, max: 50 }).withMessage('Name must be 2–50 characters'),
+  body('email').trim().isEmail().withMessage('Enter a valid email'),
+  body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters')
+], validate, async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
@@ -29,7 +47,10 @@ router.post('/register', async (req, res) => {
 });
 
 // LOGIN  →  POST /api/auth/login
-router.post('/login', async (req, res) => {
+router.post('/login', [
+  body('email').trim().isEmail().withMessage('Enter a valid email'),
+  body('password').notEmpty().withMessage('Password is required')
+], validate, async (req, res) => {
   try {
     const { email, password } = req.body;
 

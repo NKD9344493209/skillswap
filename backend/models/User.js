@@ -8,7 +8,8 @@ const userSchema = new mongoose.Schema({
   headline:      { type: String, default: '' },
   skillsOffered: [{ type: String }],   // skills I can teach
   skillsWanted:  [{ type: String }],   // skills I want to learn
-  rating:        { type: Number, default: 0 }
+  rating:        { type: Number, default: 0 },   // average of received ratings (0 = none yet)
+  ratingCount:   { type: Number, default: 0 }
 }, { timestamps: true });
 
 module.exports = mongoose.model('User', userSchema);

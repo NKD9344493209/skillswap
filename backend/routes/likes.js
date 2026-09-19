@@ -1,13 +1,21 @@
 const express = require('express');
+const { body } = require('express-validator');
 const Like = require('../models/Like');
+const Pass = require('../models/Pass');
 const SwapRequest = require('../models/SwapRequest');
 const User = require('../models/User');
 const auth = require('../middleware/auth');
+const validate = require('../middleware/validate');
 
 const router = express.Router();
 
+const targetRules = [
+  body('toUser').isMongoId().withMessage('Invalid user'),
+  body('toUser').custom((v, { req }) => v !== req.userId).withMessage("You can't swipe on yourself")
+];
+
 // LIKE someone  →  POST /api/likes   body: { toUser }
-router.post('/', auth, async (req, res) => {
+router.post('/', auth, targetRules, validate, async (req, res) => {
   try {
     const { toUser } = req.body;
 
@@ -50,6 +58,18 @@ router.post('/', auth, async (req, res) => {
   }
 });
 
+// PASS on someone  →  POST /api/likes/pass   body: { toUser }
+// remembered so Discover doesn't show them again
+router.post('/pass', auth, targetRules, validate, async (req, res) => {
+  const { toUser } = req.body;
+  await Pass.findOneAndUpdate(
+    { fromUser: req.userId, toUser },
+    { fromUser: req.userId, toUser },
+    { upsert: true }
+  );
+  res.json({ passed: true });
+});
+
 // MY MATCHES (mutual likes)  →  GET /api/likes/matches
 router.get('/matches', auth, async (req, res) => {
   const iLiked = await Like.find({ fromUser: req.userId });
@@ -58,9 +78,9 @@ router.get('/matches', auth, async (req, res) => {
   const mutual = await Like.find({
     fromUser: { $in: likedIds },
     toUser: req.userId
-  }).populate('fromUser', 'name email bio skillsOffered skillsWanted');
+  }).populate('fromUser', 'name email bio headline skillsOffered skillsWanted rating ratingCount');
 
-  res.json(mutual.map(m => m.fromUser));
+  res.json(mutual.map(m => m.fromUser).filter(Boolean));
 });
 
 module.exports = router;

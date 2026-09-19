@@ -1,10 +1,12 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { closeSocket } from '../socket';
 
 function Navbar() {
   const navigate = useNavigate();
   const userName = localStorage.getItem('userName');
 
   function logout() {
+    closeSocket();
     localStorage.removeItem('token');
     localStorage.removeItem('userName');
     navigate('/login');
@@ -12,14 +14,17 @@ function Navbar() {
 
   return (
     <nav className="navbar">
-      <h2 className="nav-logo">SkillSwap</h2>
+      <Link to="/dashboard" className="nav-brand">
+        <span className="nav-mark">S</span>
+        <span className="nav-logo">SkillSwap</span>
+      </Link>
       <div className="nav-links">
-        <Link to="/dashboard">Dashboard</Link>
-        <Link to="/discover">Discover</Link>
-        <Link to="/messages">Messages</Link>
-        <Link to="/profile">My Profile</Link>
-        <Link to="/browse">Browse</Link>
-        <Link to="/swaps">My Swaps</Link>
+        <NavLink to="/dashboard">Dashboard</NavLink>
+        <NavLink to="/discover">Discover</NavLink>
+        <NavLink to="/browse">Browse</NavLink>
+        <NavLink to="/swaps">My Swaps</NavLink>
+        <NavLink to="/messages">Messages</NavLink>
+        <NavLink to="/profile">My Profile</NavLink>
         <span className="nav-user">Hi, {userName}</span>
         <button onClick={logout}>Logout</button>
       </div>
