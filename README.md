@@ -207,6 +207,10 @@ Profile photos (S3/Cloudinary) · in-app notifications for new requests and matc
 
 ---
 
-## 📜 License
+## ## License
 
-MIT — see [LICENSE](LICENSE).
+© 2026 Naveen Kumar D. All rights reserved.
+
+This code is shared publicly for viewing and evaluation purposes only.
+No permission is granted to copy, modify, distribute, or use this code
+in any project — commercial or otherwise — without my written consent.
